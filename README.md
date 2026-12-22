@@ -40,8 +40,8 @@ merged yet, so the default source is the porter's fork `Ydnerr/cheip-os`.
 | `modem_workaround` | `true` | Works around `soc-qcom-modem-openrc` failing to install on postmarketOS edge (December 2026). Set `false` once that is fixed |
 | `aeri` | `false` | `true` puts in [Aeri](#aeri-youtube-music), a YouTube Music app, and the changes to the shell that it needs |
 
-The first run builds the shell from scratch: about 1 to 2 hours. Later runs
-reuse the Rust cache.
+It takes about 25 minutes, or 40 with Aeri. Later runs reuse what the first
+one built.
 
 3. When it is green, download the artifact **`xiaomi-rolex-image`**. It holds
    `xiaomi-rolex.img.xz`, its `sha256` and the Cheip OS version.
