@@ -41,8 +41,8 @@ merged yet, so the default source is the porter's fork `Ydnerr/cheip-os`.
 | `wifi_fix` | `false` | `true` builds the kernel with the [Wi-Fi fix](#wi-fi-fix) |
 | `aeri` | `false` | `true` puts in [Aeri](#aeri-youtube-music), a YouTube Music app, and the changes to the shell that it needs |
 
-It takes about 25 minutes, or 40 with Aeri. Later runs reuse what the first
-one built.
+It takes about 25 minutes, 40 with Aeri, and an hour and a half with the Wi-Fi
+fix. Later runs reuse what the first one built.
 
 3. When it is green, download the artifact **`xiaomi-rolex-image`**. It holds
    `xiaomi-rolex.img.xz`, its `sha256` and the Cheip OS version.
