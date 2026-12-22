@@ -9,7 +9,7 @@ one the official installer would give:
 
 - the Cheip OS shell as it is in the source, no patches (unless you ask for
   [Aeri](#aeri-youtube-music))
-- the postmarketOS kernel package
+- the postmarketOS kernel package (unless you ask for the [Wi-Fi fix](#wi-fi-fix))
 - the rolex device package (`devices/xiaomi-rolex/pkg`): touch, charger,
   LEDs, audio, auto-rotate, GPU firmware, front camera, suspend
 - first password **147147**, the phone asks you to change it
@@ -23,7 +23,7 @@ merged yet, so the default source is the porter's fork `Ydnerr/cheip-os`.
 | | |
 |---|---|
 | Works | display, touch, USB network, Bluetooth, speaker, headphones, rotation, charging, battery, flashlight, notification LED, vibration, front camera, GPU, suspend |
-| Wi-Fi | connects but loses many packets: the fix is a kernel patch, waiting for the postmarketOS kernel package ([pmaports #5127](https://gitlab.nura.eco/nura/pmaports/-/work_items/5127)) |
+| Wi-Fi | connects but loses many packets. The [Wi-Fi fix](#wi-fi-fix) cures it; the postmarketOS kernel does not have it yet ([pmaports #5127](https://gitlab.nura.eco/nura/pmaports/-/work_items/5127)) |
 | Not working | rear camera (not in the device tree, no mainline driver) |
 | Not tested | modem, calls, SMS, GPS |
 
@@ -38,10 +38,11 @@ merged yet, so the default source is the porter's fork `Ydnerr/cheip-os`.
 | `ref` | `main` | Branch or commit of the source |
 | `extra` | empty | Extra packages, separated by commas. `openssh` for SSH (the official image has none) |
 | `modem_workaround` | `true` | Works around `soc-qcom-modem-openrc` failing to install on postmarketOS edge (December 2026). Set `false` once that is fixed |
+| `wifi_fix` | `false` | `true` builds the kernel with the [Wi-Fi fix](#wi-fi-fix) |
 | `aeri` | `false` | `true` puts in [Aeri](#aeri-youtube-music), a YouTube Music app, and the changes to the shell that it needs |
 
-It takes about 25 minutes, or 40 with Aeri. Later runs reuse what the first
-one built.
+It takes about 25 minutes, 40 with Aeri, and an hour and a half with the Wi-Fi
+fix. Later runs reuse what the first one built.
 
 3. When it is green, download the artifact **`xiaomi-rolex-image`**. It holds
    `xiaomi-rolex.img.xz`, its `sha256` and the Cheip OS version.
@@ -49,6 +50,24 @@ one built.
 Optional secrets `TG_API_ID` and `TG_API_HASH` turn on Telegram in the
 shell. Without them the shell builds, Telegram is off. An image built with
 your secrets carries them: do not share it publicly.
+
+## Wi-Fi fix
+
+The kernel gives the Wi-Fi chip of this phone (WCN3620) two settings that make
+it lose most of what comes in: 60 to 100% through a phone's hotspot, 5 to 60%
+on a router. With `wifi_fix` set to `true` the same postmarketOS kernel is built
+with [one patch](patches/linux) that changes them. On the phone that gave 0%
+loss, and a few percent while Bluetooth is busy, because the two share an
+antenna.
+
+The patch is [on its way into the kernel](https://lore.kernel.org/linux-wireless/20261220-wcn36xx-wcn3620-v2-1-24904fad@gmail.com/).
+Until it is in, an update would bring the old kernel back, so the image holds on
+to this version in `/etc/apk/world`. When postmarketOS has the fix, let go of it:
+
+```
+sudo sed -i 's/^\(linux-postmarketos-qcom-msm89x7\)=.*/\1/' /etc/apk/world
+sudo apk upgrade
+```
 
 ## Aeri (YouTube Music)
 
@@ -75,7 +94,7 @@ What `aeri` changes in the image:
 - `/etc/alsa/conf.d/50-rolex.conf`: the sound card is silent with 24-bit
   sound, and this hands it 16
 
-Aeri streams, so the lost Wi-Fi packets in the table above are heard as gaps.
+Aeri streams, and lost packets are heard as gaps: set `wifi_fix` to `true` as well.
 
 To put the patches on Cheip OS' source by hand, in the folder of that source:
 
