@@ -5,7 +5,8 @@
 # image is what the one-click installer would offer:
 #   - the Cheip shell as it is in the source, no patches
 #   - the postmarketOS kernel package (no Wi-Fi patch: Wi-Fi loses packets
-#     until the kernel package has the fix, pmaports #5127)
+#     until the kernel package has the fix, pmaports #5127, or with the input
+#     "wifi_fix" on: then the kernel is built with that patch)
 #   - the device package from devices/xiaomi-rolex/pkg
 #   - first password 147147, the phone asks to change it
 # Differences: the source is the fork (input), rolex has no boot.img (lk2nd
@@ -36,6 +37,11 @@ on:
         type: choice
         options: ["true", "false"]
         default: "true"
+      wifi_fix:
+        description: "Build the kernel with the patch for the Wi-Fi chip (no more lost packets). About an hour more, the first time. false = the postmarketOS kernel"
+        type: choice
+        options: ["true", "false"]
+        default: "false"
       aeri:
         description: "Put in Aeri, a YouTube Music app, and the changes to the shell it needs. false = the pure image"
         type: choice
@@ -50,6 +56,10 @@ jobs:
   aeri:
     if: inputs.aeri == 'true'
     uses: ./.github/workflows/build-aeri.yml
+
+  kernel:
+    if: inputs.wifi_fix == 'true'
+    uses: ./.github/workflows/build-kernel.yml
 
   shell-aarch64:
     runs-on: ubuntu-24.04
@@ -98,9 +108,10 @@ jobs:
           retention-days: 3
 
   image:
-    needs: [shell-aarch64, aeri]
-    # the job "aeri" is skipped for the pure image, and that would skip this one
-    if: ${{ !cancelled() && needs.shell-aarch64.result == 'success' && (needs.aeri.result == 'success' || inputs.aeri != 'true') }}
+    needs: [shell-aarch64, aeri, kernel]
+    # the jobs "aeri" and "kernel" are skipped for the pure image, and that would
+    # skip this one
+    if: ${{ !cancelled() && needs.shell-aarch64.result == 'success' && (needs.aeri.result == 'success' || inputs.aeri != 'true') && (needs.kernel.result == 'success' || inputs.wifi_fix != 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
@@ -212,6 +223,24 @@ jobs:
             { tail -n 30 /tmp/aeri-apk.log; tail -n 30 "$WORK/log.txt"; echo "::error::Aeri does not install with today's Alpine edge"; exit 1; }
           tail -n 2 /tmp/aeri-apk.log
           echo "EXTRA=${EXTRA:+$EXTRA,}ytm-rs" >> "$GITHUB_ENV"
+      - name: Wi-Fi - get the kernel
+        if: inputs.wifi_fix == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: kernel-wifi-fix
+          path: kernel-wifi-fix/
+      - name: Wi-Fi - the kernel among the local packages
+        if: inputs.wifi_fix == 'true'
+        run: |
+          # its version is one above the one in the repository, so it is the one
+          # that gets installed
+          REPO="$WORK/packages/edge/aarch64"
+          sudo mkdir -p "$WORK/config_apk_keys" "$REPO"
+          sudo cp kernel-wifi-fix/*.rsa.pub "$WORK/config_apk_keys/"
+          sudo chmod 644 "$WORK/config_apk_keys/"*.rsa.pub
+          sudo cp kernel-wifi-fix/linux-*.apk "$REPO/"
+          sudo chown --reference="$WORK/packages/edge" "$REPO" "$REPO"/linux-*.apk 2>/dev/null || true
+          pmbootstrap index
       - name: Install and export
         env:
           IN_EXTRA: ${{ inputs.extra }}
@@ -225,6 +254,27 @@ jobs:
           mkdir -p out
           cp -L "$EXP/$PMDEV.img" "out/$DEV.img"
           # rolex: no boot.img, lk2nd boots the kernel from inside the image
+      - name: Wi-Fi - is it that kernel, and does it stay?
+        if: inputs.wifi_fix == 'true'
+        run: |
+          IMG="out/$DEV.img"
+          LOOP=$(sudo losetup -f --show -P "$IMG"); sleep 1
+          R=/mnt/w; sudo mkdir -p $R
+          sudo mount "$(ls ${LOOP}p* | tail -1)" $R
+          K=$(ls kernel-wifi-fix/linux-*.apk); V=${K##*/}; V=${V%.apk}; N=${V%-*-r*}; V=${V#"$N"-}
+          M=$(tar -tzf "$K" 2>/dev/null | grep '/wcn36xx\.ko' | head -1)
+          fail=0
+          if [ -n "$M" ] && [ "$(tar -xzOf "$K" "$M" 2>/dev/null | sha256sum)" = "$(sudo cat "$R/$M" | sha256sum)" ]; then
+            echo "OK: the Wi-Fi driver in the image is the one with the patch ($N $V)"
+          else
+            echo "::error::the image has another kernel than the one with the patch"; fail=1
+          fi
+          # an update would bring back a kernel without the patch: this version stays
+          sudo sed -i "/^$N\([=<>~].*\)*$/d" $R/etc/apk/world
+          echo "$N=$V" | sudo tee -a $R/etc/apk/world > /dev/null
+          sudo grep -n "^$N" $R/etc/apk/world
+          sudo umount $R; sudo losetup -d "$LOOP"
+          exit $fail
       - name: Aeri - sound, and is it all in the image?
         if: inputs.aeri == 'true'
         run: |
@@ -280,7 +330,7 @@ jobs:
           cd out
           xz -T0 -6 "$DEV.img"
           sha256sum "$DEV.img.xz" | tee "$DEV.sha256"
-          echo "$VER${{ inputs.aeri == 'true' && ' with Aeri' || '' }}" > "$DEV.version"
+          echo "$VER${{ inputs.wifi_fix == 'true' && ', Wi-Fi fix' || '' }}${{ inputs.aeri == 'true' && ', Aeri' || '' }}" > "$DEV.version"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.DEV }}-image
