@@ -4,9 +4,9 @@
 # (cheipstudio-cmyk/cheip-os, .github/workflows/port-images.yml), so the
 # image is what the one-click installer would offer:
 #   - the Cheip shell as it is in the source, no patches
-#   - the postmarketOS kernel package (no Wi-Fi patch: Wi-Fi loses packets
-#     until the kernel package has the fix, pmaports #5127, or with the input
-#     "wifi_fix" on: then the kernel is built with that patch)
+#   - the postmarketOS kernel, built with the patch for its Wi-Fi chip: without
+#     it Wi-Fi loses packets (pmaports #5127). With the input "wifi_fix" off it
+#     is the kernel package as it is
 #   - the device package from devices/xiaomi-rolex/pkg
 #   - first password 147147, the phone asks to change it
 # Differences: rolex has no boot.img (lk2nd boots the kernel from inside the
@@ -38,10 +38,10 @@ on:
         options: ["true", "false"]
         default: "true"
       wifi_fix:
-        description: "Build the kernel with the patch for the Wi-Fi chip (no more lost packets). About an hour more, the first time. false = the postmarketOS kernel"
+        description: "Build the kernel with the patch for the Wi-Fi chip (no lost packets). About an hour more, the first time. false = the postmarketOS kernel package"
         type: choice
         options: ["true", "false"]
-        default: "false"
+        default: "true"
       aeri:
         description: "Put in Aeri, a YouTube Music app, and the changes to the shell it needs. false = the pure image"
         type: choice
