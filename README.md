@@ -4,6 +4,9 @@ Build [Cheip OS](https://github.com/cheipstudio-cmyk/cheip-os) for the
 **Xiaomi Redmi 4A (rolex)** on GitHub Actions: no computer needed to build,
 a phone with a browser is enough.
 
+**These builds are unofficial.** They are made by the porter of this phone, not
+by Cheip Studio.
+
 The workflow copies Cheip's own "Port images" workflow, so the image is the
 one the official installer would give:
 
