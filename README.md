@@ -66,7 +66,15 @@ antenna.
 
 The patch is [on its way into the kernel](https://lore.kernel.org/linux-wireless/20261220-wcn36xx-wcn3620-v2-1-24904fad@gmail.com/).
 Until it is in, an update would bring the old kernel back, so the image holds on
-to this version in `/etc/apk/world`. When postmarketOS has the fix, let go of it:
+to this version in `/etc/apk/world`.
+
+> **Do not run `apk upgrade --available` or `apk upgrade --prune` on an image
+> with the fix.** No repository has this kernel. The first puts the old one back,
+> and Wi-Fi loses packets again. The second may remove the kernel, and then the
+> phone does not start. The updates in Cheip OS' own Settings leave it alone, and
+> so does a plain `sudo apk upgrade`.
+
+When postmarketOS has the fix, let go of it:
 
 ```
 sudo sed -i 's/^\(linux-postmarketos-qcom-msm89x7\)=.*/\1/' /etc/apk/world
