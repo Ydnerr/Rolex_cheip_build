@@ -9,8 +9,8 @@
 #     "wifi_fix" on: then the kernel is built with that patch)
 #   - the device package from devices/xiaomi-rolex/pkg
 #   - first password 147147, the phone asks to change it
-# Differences: the source is the fork (input), rolex has no boot.img (lk2nd
-# boots the kernel from inside the image), and the image is an artifact.
+# Differences: rolex has no boot.img (lk2nd boots the kernel from inside the
+# image), and the image is an artifact.
 #
 # With the input "aeri" on it is no longer the pure image: it has Aeri, a
 # YouTube Music app (packages/ytm-rs), and the changes to the shell that Aeri
@@ -25,7 +25,7 @@ on:
     inputs:
       repo:
         description: "Cheip OS source (owner/name)"
-        default: "Ydnerr/cheip-os"
+        default: "cheipstudio-cmyk/cheip-os"
       ref:
         description: "Branch or commit"
         default: "main"
@@ -149,6 +149,8 @@ jobs:
           sudo apt-get install -y -qq git openssl python3 kpartx xz-utils
           git clone --depth 1 https://gitlab.postmarketos.org/postmarketOS/pmbootstrap.git "$HOME/pmbootstrap" ||
             git clone --depth 1 https://gitlab.nura.eco/nura/pmbootstrap.git "$HOME/pmbootstrap"
+          # as Cheip does since 0.6.43
+          [ ! -f tools/patch_pmbootstrap.py ] || python3 tools/patch_pmbootstrap.py "$HOME/pmbootstrap"
           mkdir -p "$HOME/.local/bin"
           ln -s "$HOME/pmbootstrap/pmbootstrap.py" "$HOME/.local/bin/pmbootstrap"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"

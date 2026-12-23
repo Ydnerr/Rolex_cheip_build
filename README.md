@@ -16,9 +16,9 @@ one the official installer would give:
 
 ## Status
 
-The rolex port is in the pull request
-[cheip-os#291](https://github.com/cheipstudio-cmyk/cheip-os/pull/291), not
-merged yet, so the default source is the porter's fork `Ydnerr/cheip-os`.
+The rolex port is part of Cheip OS since
+[cheip-os#291](https://github.com/cheipstudio-cmyk/cheip-os/pull/291). The
+build takes the newest Cheip OS from its own repository.
 
 | | |
 |---|---|
@@ -34,7 +34,7 @@ merged yet, so the default source is the porter's fork `Ydnerr/cheip-os`.
 
 | Input | Default | What it does |
 |---|---|---|
-| `repo` | `Ydnerr/cheip-os` | Cheip OS source. Once the pull request is merged: `cheipstudio-cmyk/cheip-os` |
+| `repo` | `cheipstudio-cmyk/cheip-os` | Cheip OS source |
 | `ref` | `main` | Branch or commit of the source |
 | `extra` | empty | Extra packages, separated by commas. `openssh` for SSH (the official image has none) |
 | `modem_workaround` | `true` | Works around `soc-qcom-modem-openrc` failing to install on postmarketOS edge (December 2026). Set `false` once that is fixed |
