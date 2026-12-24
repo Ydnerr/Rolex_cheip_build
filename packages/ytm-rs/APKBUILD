@@ -3,9 +3,9 @@
 # this file and writes the checksums here
 maintainer="Ydnerr <161765315+Ydnerr@users.noreply.github.com>"
 pkgname=ytm-rs
-# from the branch "phone" of Ydnerr/ytm-rs: here the tag phone-0.5.0-beta1
-_commit=a78325e838d26f958c1fe77b321bad27efc9121f
-pkgver=0.5.0_git20261222
+# from the branch "phone" of Ydnerr/ytm-rs
+_commit=23a2f51023ba1728c509187601af227c032c3b9a
+pkgver=0.5.0_git20261225
 pkgrel=0
 pkgdesc="Aeri, a native YouTube Music client, with a layout for phones"
 url="https://github.com/Ydnerr/ytm-rs/tree/phone"
@@ -13,9 +13,11 @@ arch="aarch64"
 license="GPL-3.0-only"
 # Opened while it runs, so abuild can't see them: Mesa, Wayland's libraries, and
 # what gets a song from YouTube. Without GStreamer's good plugins signing in
-# stops at Google's captcha
+# stops at Google's captcha. Noto CJK: postmarketOS has no font with Japanese,
+# Chinese and Korean letters
 depends="
 	ca-certificates
+	font-noto-cjk
 	glib-networking
 	gst-plugins-good
 	libxkbcommon
