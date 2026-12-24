@@ -12,8 +12,8 @@ one the official installer would give:
 
 - the Cheip OS shell as it is in the source, no patches (unless you ask for
   [Aeri](#aeri-youtube-music))
-- the postmarketOS kernel with the [Wi-Fi fix](#wi-fi-fix) (`wifi_fix` = `false`
-  gives the package as it is)
+- the postmarketOS kernel with the [Wi-Fi fix](#wi-fi-fix) and the
+  [sound fix](#sound-fix) (`wifi_fix` = `false` gives the package as it is)
 - the rolex device package (`devices/xiaomi-rolex/pkg`): touch, charger,
   LEDs, audio, auto-rotate, GPU firmware, front camera, suspend
 - first password **147147**, the phone asks you to change it
@@ -42,7 +42,7 @@ build takes the newest Cheip OS from its own repository.
 | `ref` | `main` | Branch or commit of the source |
 | `extra` | empty | Extra packages, separated by commas. `openssh` for SSH (the official image has none) |
 | `modem_workaround` | `true` | Works around `soc-qcom-modem-openrc` failing to install on postmarketOS edge (December 2026). Set `false` once that is fixed |
-| `wifi_fix` | `true` | Builds the kernel with the [Wi-Fi fix](#wi-fi-fix). `false` takes the postmarketOS kernel package |
+| `wifi_fix` | `true` | Builds the kernel with the [Wi-Fi fix](#wi-fi-fix) and the [sound fix](#sound-fix). `false` takes the postmarketOS kernel package |
 | `aeri` | `false` | `true` puts in [Aeri](#aeri-youtube-music), a YouTube Music app, and the changes to the shell that it needs |
 
 The first build takes about an hour and a half, most of it for the kernel. Later
@@ -60,7 +60,7 @@ your secrets carries them: do not share it publicly.
 The kernel gives the Wi-Fi chip of this phone (WCN3620) two settings that make
 it lose most of what comes in: 60 to 100% through a phone's hotspot, 5 to 60%
 on a router. So the same postmarketOS kernel is built with
-[one patch](patches/linux) that changes them. On the phone that gave 0%
+[a patch](patches/linux) that changes them. On the phone that gave 0%
 loss, and a few percent while Bluetooth is busy, because the two share an
 antenna.
 
@@ -74,12 +74,20 @@ to this version in `/etc/apk/world`.
 > phone does not start. The updates in Cheip OS' own Settings leave it alone, and
 > so does a plain `sudo apk upgrade`.
 
-When postmarketOS has the fix, let go of it:
+When postmarketOS has this fix and the next one, let go of it:
 
 ```
 sudo sed -i 's/^\(linux-postmarketos-qcom-msm89x7\)=.*/\1/' /etc/apk/world
 sudo apk upgrade
 ```
+
+## Sound fix
+
+Sound that stopped for a moment, after a seek or a gap in the network, did not
+come back until the app closed the sound card: the driver refused all that came
+after, and a video without sound ran too fast. Linux 7.3 and 7.4 have the fix,
+but not 7.1, the one postmarketOS has for this phone. The kernel here gets
+[those lines](patches/linux). On the phone the error is gone.
 
 ## Aeri (YouTube Music)
 

@@ -4,9 +4,9 @@
 # (cheipstudio-cmyk/cheip-os, .github/workflows/port-images.yml), so the
 # image is what the one-click installer would offer:
 #   - the Cheip shell as it is in the source, no patches
-#   - the postmarketOS kernel, built with the patch for its Wi-Fi chip: without
-#     it Wi-Fi loses packets (pmaports #5127). With the input "wifi_fix" off it
-#     is the kernel package as it is
+#   - the postmarketOS kernel, built with two patches: without them Wi-Fi loses
+#     packets (pmaports #5127) and sound does not come back after a stop. With
+#     the input "wifi_fix" off it is the kernel package as it is
 #   - the device package from devices/xiaomi-rolex/pkg
 #   - first password 147147, the phone asks to change it
 # Differences: rolex has no boot.img (lk2nd boots the kernel from inside the
@@ -38,7 +38,7 @@ on:
         options: ["true", "false"]
         default: "true"
       wifi_fix:
-        description: "Build the kernel with the patch for the Wi-Fi chip (no lost packets). About an hour more, the first time. false = the postmarketOS kernel package"
+        description: "Build the kernel with the patches for Wi-Fi (no lost packets) and sound (comes back after a stop). About an hour more, the first time. false = the postmarketOS kernel package"
         type: choice
         options: ["true", "false"]
         default: "true"
@@ -332,7 +332,7 @@ jobs:
           cd out
           xz -T0 -6 "$DEV.img"
           sha256sum "$DEV.img.xz" | tee "$DEV.sha256"
-          echo "$VER${{ inputs.wifi_fix == 'true' && ', Wi-Fi fix' || '' }}${{ inputs.aeri == 'true' && ', Aeri' || '' }}" > "$DEV.version"
+          echo "$VER${{ inputs.wifi_fix == 'true' && ', Wi-Fi and sound fix' || '' }}${{ inputs.aeri == 'true' && ', Aeri' || '' }}" > "$DEV.version"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.DEV }}-image

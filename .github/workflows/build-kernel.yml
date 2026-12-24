@@ -1,11 +1,12 @@
-# The postmarketOS kernel of the Redmi 4A with one patch, for its Wi-Fi chip
-# (WCN3620): patches/linux. Without it most incoming packets are lost. The same
-# kernel otherwise: the recipe is the one in pmaports on the day of the build.
+# The postmarketOS kernel of the Redmi 4A with the patches in patches/linux: for
+# its Wi-Fi chip (WCN3620), without it most incoming packets are lost, and for
+# sound, which did not come back after a stop. The same kernel otherwise: the
+# recipe is the one in pmaports on the day of the build.
 #
 # "Build rolex (pure)" runs it when its input "wifi_fix" is on. The first build
 # takes about an hour; as long as the recipe stays the same, the next ones use
 # what it made.
-name: Build kernel (Wi-Fi fix)
+name: Build kernel (Wi-Fi and sound fix)
 
 on:
   workflow_dispatch:
@@ -45,7 +46,7 @@ jobs:
           echo "WORK=$(pmbootstrap config work)" >> "$GITHUB_ENV"
           echo "APORTS=$(pmbootstrap config aports)" >> "$GITHUB_ENV"
 
-      - name: The patch in the kernel's recipe
+      - name: The patches in the kernel's recipe
         id: recipe
         run: |
           K=$(find "$APORTS" -type f -path "*/$KPKG/APKBUILD" | head -1)
