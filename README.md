@@ -114,7 +114,7 @@ To put the patches on Cheip OS' source by hand, in the folder of that source:
 sh ../Rolex_cheip_build/patches/shell/apply.sh
 ```
 
-They were made on Cheip OS `41e5227`. New versions are tried in
+They were made on Cheip OS 0.6.46 (`7dc9c94`). New versions are tried in
 [pmos-build](https://github.com/Ydnerr/pmos-build) first and come here once
 they work on the phone.
 

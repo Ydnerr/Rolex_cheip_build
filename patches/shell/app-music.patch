@@ -40,15 +40,15 @@ After an error the shell's own player is stopped for real. It went on as
 "playing", so the play button needed two taps, and it would have kept the
 card from an app.
 
-Base: cheipstudio-cmyk/cheip-os 41e5227 + nav-keys, qs-smooth,
+Base: cheipstudio-cmyk/cheip-os 0.6.46 (7dc9c94)
 android-windows, android-home, linux-sandbox, dead-app-picture, kept-awake,
 ended-apps
 
 diff --git a/shell/src/bin/screens.rs b/shell/src/bin/screens.rs
-index 2ff3c24001a7519f2681c3b9e482f40f9d14e1be..f63068e41bd35a856500e3f5a8d694e328442ad2 100644
+index fc2e4ca..af65bde 100644
 --- a/shell/src/bin/screens.rs
 +++ b/shell/src/bin/screens.rs
-@@ -251,6 +251,90 @@ fn main() {
+@@ -317,6 +317,90 @@ fn main() {
          ctx.shot("detoxpick-end");
          return;
      }
@@ -140,10 +140,10 @@ index 2ff3c24001a7519f2681c3b9e482f40f9d14e1be..f63068e41bd35a856500e3f5a8d694e3
      if std::env::var("CHEIP_ONLY").map(|v| v == "share").unwrap_or(false) {
          ctx.advance(1500);
 diff --git a/shell/src/controller.rs b/shell/src/controller.rs
-index 653f8208ab6a81687dae6824ce65413c5983cd37..3cfd9a247bfe11c234dbf69f075d5f9b0523c9f3 100644
+index 7e5476c..218b17c 100644
 --- a/shell/src/controller.rs
 +++ b/shell/src/controller.rs
-@@ -3650,11 +3650,14 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
+@@ -3767,11 +3767,14 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
          }
      }));
      shell.on_widget_open(with!(ui, st, |ui, s, kind| {
@@ -160,7 +160,7 @@ index 653f8208ab6a81687dae6824ce65413c5983cd37..3cfd9a247bfe11c234dbf69f075d5f9b
              "alarm" => ("clock", ""),
              _ => ("notes", ""),
 diff --git a/shell/src/ctl_audio.rs b/shell/src/ctl_audio.rs
-index cf580665838afbbf9850646c848d560681deb844..a0d66b9474c0210b2d49ffd5d5e527a7e2a7f466 100644
+index cf58066..a0d66b9 100644
 --- a/shell/src/ctl_audio.rs
 +++ b/shell/src/ctl_audio.rs
 @@ -53,7 +53,7 @@ thread_local! {
@@ -332,7 +332,7 @@ index cf580665838afbbf9850646c848d560681deb844..a0d66b9474c0210b2d49ffd5d5e527a7
      a.set_active(true);
      a.set_playing(true);
 diff --git a/shell/src/ctl_mem.rs b/shell/src/ctl_mem.rs
-index d24d27f18d7c1e89822c2eaeadcc6c02c0f88507..d20355d12cb85223da1f14470b61710efd3fbebf 100644
+index d24d27f..d20355d 100644
 --- a/shell/src/ctl_mem.rs
 +++ b/shell/src/ctl_mem.rs
 @@ -69,7 +69,7 @@ pub fn pressure(used: i32, total: i32) {
@@ -346,7 +346,7 @@ index d24d27f18d7c1e89822c2eaeadcc6c02c0f88507..d20355d12cb85223da1f14470b61710e
          drop(s);
 diff --git a/shell/src/ctl_mpris.rs b/shell/src/ctl_mpris.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..01730392f91c1f2a0e0ab48619388ea4d399bf4f
+index 0000000..0173039
 --- /dev/null
 +++ b/shell/src/ctl_mpris.rs
 @@ -0,0 +1,433 @@
@@ -784,7 +784,7 @@ index 0000000000000000000000000000000000000000..01730392f91c1f2a0e0ab48619388ea4
 +    }
 +}
 diff --git a/shell/src/ctl_sleep.rs b/shell/src/ctl_sleep.rs
-index c7021c23e7374eb3d186c5034ebc653d108f533d..c77d33f81f2b46af67c58c04114382bc26e66661 100644
+index c7021c2..c77d33f 100644
 --- a/shell/src/ctl_sleep.rs
 +++ b/shell/src/ctl_sleep.rs
 @@ -52,7 +52,7 @@ fn busy(ui: &AppWindow, st: &Shared) -> bool {
@@ -797,10 +797,10 @@ index c7021c23e7374eb3d186c5034ebc653d108f533d..c77d33f81f2b46af67c58c04114382bc
          || ui.global::<Nova>().get_call_incoming()
  }
 diff --git a/shell/src/ctl_wl.rs b/shell/src/ctl_wl.rs
-index 1d120f4cc9f20c985c9a1d3e8d35555c461bf92d..3f1c95a2e786c02ef2db6e2281d8b6ffee7f2e84 100644
+index 73de647..7072846 100644
 --- a/shell/src/ctl_wl.rs
 +++ b/shell/src/ctl_wl.rs
-@@ -1055,6 +1055,27 @@ fn sandbox_args(keep: &str) -> Option<Vec<String>> {
+@@ -1080,6 +1080,27 @@ fn sandbox_args(keep: &str) -> Option<Vec<String>> {
      if keep.is_empty() { plain.then_some(a) } else { nested.then_some(a) }
  }
  
@@ -828,7 +828,7 @@ index 1d120f4cc9f20c985c9a1d3e8d35555c461bf92d..3f1c95a2e786c02ef2db6e2281d8b6ff
  /// A home of its own for a Store app, as on Android: the app's files
  /// (settings, logins, caches) live in ~/.local/share/cheip-apps/<app> and
  /// that folder is its whole home. It does not see the files of any other
-@@ -1062,15 +1083,13 @@ fn sandbox_args(keep: &str) -> Option<Vec<String>> {
+@@ -1087,15 +1108,13 @@ fn sandbox_args(keep: &str) -> Option<Vec<String>> {
  /// Videos) are shared by all, and the look of the system (GTK settings,
  /// fonts) is readable
  fn own_home(app: &str) -> Vec<String> {
@@ -846,7 +846,7 @@ index 1d120f4cc9f20c985c9a1d3e8d35555c461bf92d..3f1c95a2e786c02ef2db6e2281d8b6ff
          if home.join(d).is_dir() {
              a.extend(["--bind".to_string(), p(&home.join(d)), p(&home.join(d))]);
          }
-@@ -1271,6 +1290,7 @@ static BG_GEN: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(
+@@ -1296,6 +1315,7 @@ static BG_GEN: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(
  /// An outside app in the background is paused (no CPU at all, no battery);
  /// it goes on exactly where it was when shown again
  fn pause_app(app: &str, stop: bool) {
@@ -855,10 +855,10 @@ index 1d120f4cc9f20c985c9a1d3e8d35555c461bf92d..3f1c95a2e786c02ef2db6e2281d8b6ff
      for pid in pids {
          let sig = if stop { "-STOP" } else { "-CONT" };
 diff --git a/shell/src/lib.rs b/shell/src/lib.rs
-index 27e3e243a374ab6e57fbf45b02235cf1feab4a09..56ea8327795483268c512b29835495cc504ff758 100644
+index 378c24f..8f03d5a 100644
 --- a/shell/src/lib.rs
 +++ b/shell/src/lib.rs
-@@ -81,6 +81,30 @@ pub mod ctl_weather;
+@@ -83,6 +83,30 @@ pub mod ctl_weather;
  #[cfg(not(target_arch = "wasm32"))]
  pub mod ctl_remote;
  pub mod ctl_audio;
@@ -891,7 +891,7 @@ index 27e3e243a374ab6e57fbf45b02235cf1feab4a09..56ea8327795483268c512b29835495cc
  pub mod update;
 diff --git a/shell/src/mpris.rs b/shell/src/mpris.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..4a471ce5c99732177a4c762361a1e76084da2c07
+index 0000000..4a471ce
 --- /dev/null
 +++ b/shell/src/mpris.rs
 @@ -0,0 +1,657 @@
@@ -1553,7 +1553,7 @@ index 0000000000000000000000000000000000000000..4a471ce5c99732177a4c762361a1e760
 +    }
 +}
 diff --git a/shell/ui/audio.slint b/shell/ui/audio.slint
-index 64780508375877b648488456ad81470b0949996e..fe24f056ef6c7ba7f02e53f7ccbdeaaf207d8632 100644
+index c10be1c..e09c9db 100644
 --- a/shell/ui/audio.slint
 +++ b/shell/ui/audio.slint
 @@ -21,14 +21,14 @@ component Row inherits Rectangle {
@@ -1601,7 +1601,7 @@ index 64780508375877b648488456ad81470b0949996e..fe24f056ef6c7ba7f02e53f7ccbdeaaf
              for e[i] in Radio.episodes: Row { y: i * 72px; width: parent.width; item: e; clicked => { Radio.play-episode(i); } }
          }
 diff --git a/shell/ui/components.slint b/shell/ui/components.slint
-index a7a24465ab583f6a998376d4a930389f0fcee356..fd10b1ae066f459791f6643c4a6e0a1cb39877bb 100644
+index 52be0b9..76d97bd 100644
 --- a/shell/ui/components.slint
 +++ b/shell/ui/components.slint
 @@ -1,7 +1,7 @@
@@ -1613,20 +1613,30 @@ index a7a24465ab583f6a998376d4a930389f0fcee356..fd10b1ae066f459791f6643c4a6e0a1c
  
  export { Icons, Shapes }
  
-@@ -158,6 +158,8 @@ export component StatusBar inherits Rectangle {
-         // in Detox only the apps that may still reach you (filtered in Rust)
+@@ -140,7 +140,9 @@ export component StatusBar inherits Rectangle {
+     in property <bool> notifs: true;
+     // the battery percentage beside the icon (quick settings only)
+     in property <bool> pct: false;
+-    property <int> max-icons: Sys.notch-width > 0px ? 2 : 4;
++    // something plays (Music, Radio or an app): a note, its card is in the shade
++    property <bool> note: Audio.active && Audio.playing;
++    property <int> max-icons: (Sys.notch-width > 0px ? 2 : 4) - (root.note ? 1 : 0);
+     height: 28px;
+     if root.system || !Shell.app-open: HorizontalLayout {
+         width: root.width; height: root.height;
+@@ -161,6 +163,7 @@ export component StatusBar inherits Rectangle {
          if root.notifs: HorizontalLayout {
              padding-left: 4px; spacing: 5px;
-+            // something plays: Music, Radio or an app. The card is in the shade
-+            if Audio.active && Audio.playing: Icon { d: Icons.music-f; size: 14px; tint: root.fg; y: 7px; }
-             for g[i] in Sys.notif-icons: Icon { visible: i < 4; width: i < 4 ? 14px : 0px; d: g; size: 14px; tint: root.fg; y: 7px; }
-             if Sys.notif-icons.length > 4: Rectangle { width: 4px; height: 4px; border-radius: 2px; background: root.fg; y: 12px; }
+             horizontal-stretch: 0;
++            if root.note: Icon { d: Icons.music-f; size: 14px; tint: root.fg; y: 7px; }
+             for g[i] in Sys.notif-icons: Icon { visible: i < root.max-icons; width: i < root.max-icons ? 14px : 0px; d: g; size: 14px; tint: root.fg; y: 7px; }
+             if Sys.notif-icons.length > root.max-icons: Rectangle { width: 4px; height: 4px; border-radius: 2px; background: root.fg; y: 12px; }
          }
 diff --git a/shell/ui/data.slint b/shell/ui/data.slint
-index 2ae2c6b2eb87f21baac71db290329721f1640195..a3851365e9cdf5d48e832912820c20b9dbe0a564 100644
+index 3966e76..f0b2e31 100644
 --- a/shell/ui/data.slint
 +++ b/shell/ui/data.slint
-@@ -781,7 +781,14 @@ export global Audio {
+@@ -848,7 +848,14 @@ export global Audio {
      in property <float> progress: 0;
      in property <string> pos: "";
      in property <string> dur: "";
@@ -1642,7 +1652,7 @@ index 2ae2c6b2eb87f21baac71db290329721f1640195..a3851365e9cdf5d48e832912820c20b9
      callback toggle();
      callback next();
 diff --git a/shell/ui/screens.slint b/shell/ui/screens.slint
-index 885613db6fea565bccbb59beead98f59e018a2c0..eb3209d2cfd02638e754ee0fef8cde2f3f6a8a82 100644
+index 0f876d7..9363e12 100644
 --- a/shell/ui/screens.slint
 +++ b/shell/ui/screens.slint
 @@ -152,14 +152,19 @@ export component NotifCard inherits Rectangle {
@@ -1784,7 +1794,7 @@ index 885613db6fea565bccbb59beead98f59e018a2c0..eb3209d2cfd02638e754ee0fef8cde2f
              for g[i] in Sys.notif-icons: Rectangle {
                  width: i < 5 ? 44px : 0px; visible: i < 5;
                  border-radius: 22px;
-@@ -2290,7 +2325,7 @@ export component ControlsPanel inherits Rectangle {
+@@ -2334,7 +2369,7 @@ export component ControlsPanel inherits Rectangle {
                  TouchArea { clicked => { Shell.controls-open = false; Clock.tab = 0; Shell.open-app("clock", 40px, 300px, 56px); } }
              }
              if Audio.active: MediaCard {

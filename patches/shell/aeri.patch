@@ -47,15 +47,15 @@ stack(), android() and the fields of Win from android-windows.patch: when
 that one changes, check that this one still applies and run the tests
 (wl_linux_test.rs is the one for this).
 
-Base: cheipstudio-cmyk/cheip-os 41e5227 + nav-keys, qs-smooth,
+Base: cheipstudio-cmyk/cheip-os 0.6.46 (7dc9c94)
 android-windows, android-home, linux-sandbox, dead-app-picture, kept-awake,
 ended-apps, app-music
 
 diff --git a/shell/src/bin/wltest.rs b/shell/src/bin/wltest.rs
-index 41dcbc344540195dd3a0ead2bd4043f84b098c8f..67f06309d9b6c973cab405eda70b0db006394269 100644
+index b7dbcf5..5818a90 100644
 --- a/shell/src/bin/wltest.rs
 +++ b/shell/src/bin/wltest.rs
-@@ -89,6 +89,7 @@ fn main() {
+@@ -96,6 +96,7 @@ fn main() {
                  h.tx.send(ToWl::Presented).ok();
              }
              ToUi::Closed { id } => eprintln!("closed {id}"),
@@ -64,10 +64,10 @@ index 41dcbc344540195dd3a0ead2bd4043f84b098c8f..67f06309d9b6c973cab405eda70b0db0
              ToUi::Scene { id, layers } => {
                  frames += 1;
 diff --git a/shell/src/controller.rs b/shell/src/controller.rs
-index 3cfd9a247bfe11c234dbf69f075d5f9b0523c9f3..b2440758791cb9bad614fc33ece43c4baa5f7650 100644
+index cf217fd..55c95e0 100644
 --- a/shell/src/controller.rs
 +++ b/shell/src/controller.rs
-@@ -260,7 +260,7 @@ pub fn glyph(ui: &AppWindow, id: &str) -> SharedString {
+@@ -267,7 +267,7 @@ pub fn glyph(ui: &AppWindow, id: &str) -> SharedString {
          "novagram" => i.get_app_novagram(),
          "maps" => i.get_app_maps(),
          "code" => i.get_app_code(),
@@ -76,7 +76,7 @@ index 3cfd9a247bfe11c234dbf69f075d5f9b0523c9f3..b2440758791cb9bad614fc33ece43c4b
          "linux.foliate" => i.get_doc_f(),
          "linux.tuba" => i.get_message_f(),
          "linux.dialect" => i.get_language_f(),
-@@ -930,7 +930,9 @@ pub fn standby_kept() -> Vec<String> {
+@@ -979,7 +979,9 @@ pub fn standby_kept() -> Vec<String> {
  }
  
  fn standby_keep(st: &State) -> Vec<String> {
@@ -88,7 +88,7 @@ index 3cfd9a247bfe11c234dbf69f075d5f9b0523c9f3..b2440758791cb9bad614fc33ece43c4b
          if !v.iter().any(|x| x == a) {
              v.push(a.into());
 diff --git a/shell/src/ctl_mpris.rs b/shell/src/ctl_mpris.rs
-index 01730392f91c1f2a0e0ab48619388ea4d399bf4f..825988b43077a25ee712f0636dd78021d1405f49 100644
+index 0173039..825988b 100644
 --- a/shell/src/ctl_mpris.rs
 +++ b/shell/src/ctl_mpris.rs
 @@ -197,6 +197,7 @@ fn order(ui: &AppWindow, what: impl Fn(&Player) -> Order) -> bool {
@@ -100,7 +100,7 @@ index 01730392f91c1f2a0e0ab48619388ea4d399bf4f..825988b43077a25ee712f0636dd78021
  }
  
 diff --git a/shell/src/ctl_store.rs b/shell/src/ctl_store.rs
-index a60e51dd5291b45f2c662433a75828ed57b585c8..28811935d226ab67ab96ae59ba85368601da7d3c 100644
+index a60e51d..2881193 100644
 --- a/shell/src/ctl_store.rs
 +++ b/shell/src/ctl_store.rs
 @@ -231,7 +231,7 @@ pub fn push(ui: &AppWindow) {
@@ -113,10 +113,10 @@ index a60e51dd5291b45f2c662433a75828ed57b585c8..28811935d226ab67ab96ae59ba853686
              "tuba" => ic.get_message_f(),
              "dialect" => ic.get_language_f(),
 diff --git a/shell/src/ctl_wl.rs b/shell/src/ctl_wl.rs
-index 3f1c95a2e786c02ef2db6e2281d8b6ffee7f2e84..2d6fa97ce389c5bde0df7ad0cd71cdc4f535b598 100644
+index 596c865..9fb9cec 100644
 --- a/shell/src/ctl_wl.rs
 +++ b/shell/src/ctl_wl.rs
-@@ -403,6 +403,12 @@ fn send(m: ToWl) {
+@@ -429,6 +429,12 @@ fn send(m: ToWl) {
      });
  }
  
@@ -129,7 +129,7 @@ index 3f1c95a2e786c02ef2db6e2281d8b6ffee7f2e84..2d6fa97ce389c5bde0df7ad0cd71cdc4
  fn send_shown(f: impl FnOnce(u32) -> ToWl) {
      let id = WL.with(|w| w.borrow().shown);
      if let Some(id) = id {
-@@ -429,7 +435,9 @@ fn on_event(ui: &AppWindow, ev: ToUi) {
+@@ -455,7 +461,9 @@ fn on_event(ui: &AppWindow, ev: ToUi) {
                      // in the background is the browser, not the app being
                      // opened (0.5.6: K-9 Mail showed the browser)
                      .or_else(|| if lower.is_empty() { PRELOAD.lock().ok().and_then(|mut p| p.take()).map(|a| a.to_string()) } else { None })
@@ -140,7 +140,7 @@ index 3f1c95a2e786c02ef2db6e2281d8b6ffee7f2e84..2d6fa97ce389c5bde0df7ad0cd71cdc4
                  if let Some(app) = app {
                      // an Android app comes back in a new window after another
                      // screen of Android covered it: that one from now on
-@@ -636,6 +644,12 @@ fn on_event(ui: &AppWindow, ev: ToUi) {
+@@ -662,6 +670,12 @@ fn on_event(ui: &AppWindow, ev: ToUi) {
              }
              frame_taken(shown == Some(id) && g.get_app_open());
          }
@@ -153,7 +153,7 @@ index 3f1c95a2e786c02ef2db6e2281d8b6ffee7f2e84..2d6fa97ce389c5bde0df7ad0cd71cdc4
          ToUi::Closed { id } => {
              let mut was_shown = false;
              WL.with(|w| {
-@@ -930,7 +944,7 @@ fn gpu_pressure_free(free_mb: u64) {
+@@ -957,7 +971,7 @@ fn gpu_pressure_free(free_mb: u64) {
  }
  
  /// Desktop apps started by the shell: (app, pid)
@@ -163,7 +163,7 @@ index 3f1c95a2e786c02ef2db6e2281d8b6ffee7f2e84..2d6fa97ce389c5bde0df7ad0cd71cdc4
  /// An app has ended. The system gives its process number to another program
  /// sooner or later, and what the shell went on sending there (pause, go on,
 diff --git a/shell/src/linux_apps.rs b/shell/src/linux_apps.rs
-index 10e939b1842035b4a4c03e43ce9dad1438b1fc3e..6fc51c7e5106459e20774b82d773756b98da3688 100644
+index 10e939b..6fc51c7 100644
 --- a/shell/src/linux_apps.rs
 +++ b/shell/src/linux_apps.rs
 @@ -35,6 +35,9 @@ pub const CURATED: &[Curated] = &[
@@ -177,7 +177,7 @@ index 10e939b1842035b4a4c03e43ce9dad1438b1fc3e..6fc51c7e5106459e20774b82d773756b
  ];
  
 diff --git a/shell/src/wl.rs b/shell/src/wl.rs
-index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e7667cac5f5 100644
+index d6d20ae..a8df4c5 100644
 --- a/shell/src/wl.rs
 +++ b/shell/src/wl.rs
 @@ -107,6 +107,8 @@ pub enum ToUi {
@@ -189,7 +189,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
      /// The app wants text (a field got focus) or not any more
      Keyboard(bool),
      /// A new GPU frame of the window, shown without a copy: the shell makes
-@@ -137,6 +139,9 @@ pub enum ToWl {
+@@ -142,6 +144,9 @@ pub enum ToWl {
      /// The shell has drawn the last frame it was given: the compositor may
      /// send the next one and tell the app to draw again (frame callbacks)
      Presented,
@@ -198,8 +198,8 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
 +    Hurry,
  }
  
- pub struct Handle {
-@@ -274,6 +279,9 @@ struct Win {
+ /// Now on the clock of the input events (CLOCK_MONOTONIC, ms)
+@@ -286,6 +291,9 @@ struct Win {
      /// window (shown and touched) until it closes, then the one under it
      /// comes back (Flare's error dialog took every touch, unseen)
      under: Vec<ToplevelSurface>,
@@ -209,7 +209,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
  }
  
  impl Win {
-@@ -290,6 +298,10 @@ impl Win {
+@@ -302,6 +310,10 @@ impl Win {
  /// How long Android may show no window at all before the app in front counts
  /// as closed (it changes from one screen to another)
  const ANDROID_CHANGE: Duration = Duration::from_millis(1000);
@@ -220,7 +220,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
  
  struct State {
      compositor: CompositorState,
-@@ -333,13 +345,20 @@ struct State {
+@@ -356,13 +368,20 @@ struct State {
      android_none: Option<Instant>,
      /// Android's layers drawn so far (see android_layer)
      android_layers: u64,
@@ -243,7 +243,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
  }
  impl ClientData for ClientState {
      fn initialized(&self, _: ClientId) {}
-@@ -542,8 +561,20 @@ impl XdgShellHandler for State {
+@@ -566,8 +585,20 @@ impl XdgShellHandler for State {
                  k.set_focus(self, Some(surface.wl_surface().clone()), SERIAL_COUNTER.next_serial());
              }
          }
@@ -266,7 +266,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
      }
      // Cheip Web with "Faster pages" on: drawn at scale 1, shown twice as big.
      // A quarter of the pixels for the 1.2 GHz CPU to paint, a softer picture
-@@ -590,8 +621,18 @@ impl XdgShellHandler for State {
+@@ -614,8 +645,18 @@ impl XdgShellHandler for State {
              }
          }
          if let Some(i) = self.wins.iter().position(|w| w.top == surface) {
@@ -287,7 +287,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
          }
      }
      fn new_popup(&mut self, surface: PopupSurface, positioner: PositionerState) {
-@@ -942,10 +983,34 @@ impl State {
+@@ -967,10 +1008,34 @@ impl State {
      /// a permission is given, its keyboard) is a window of its own that says
      /// nothing about the app. The shell never showed those: the app under
      /// them took no touch and looked stuck (Aurora Store). All of Android's
@@ -324,7 +324,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
      }
  
      fn is_android(&self, id: u32) -> bool {
-@@ -1055,6 +1120,34 @@ impl State {
+@@ -1080,6 +1145,34 @@ impl State {
          }
      }
  
@@ -349,7 +349,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
 +            return Some(left);
 +        }
 +        self.background = Instant::now();
-+        let t = self.start.elapsed().as_millis() as u32;
++        let t = now_ms();
 +        for surf in &waiting {
 +            send_frames(surf, t);
 +        }
@@ -359,7 +359,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
      fn compose(&mut self) {
          self.frame_done();
          let Some(id) = self.shown else { return };
-@@ -1342,6 +1435,7 @@ impl State {
+@@ -1411,6 +1504,7 @@ impl State {
              ToWl::Presented => {
                  self.taken.store(true, Ordering::Release);
              }
@@ -367,7 +367,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
              ToWl::Release(token) => {
                  if let Some(b) = self.held.remove(&token) {
                      b.release();
-@@ -1423,6 +1517,19 @@ impl State {
+@@ -1492,6 +1586,19 @@ impl State {
      }
  }
  
@@ -387,7 +387,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
  fn send_frames(surface: &WlSurface, time: u32) {
      with_surface_tree_downward(
          surface,
-@@ -1504,25 +1611,29 @@ fn render_node() -> Option<libc::dev_t> {
+@@ -1573,25 +1680,29 @@ fn render_node() -> Option<libc::dev_t> {
      Some(m.rdev() as libc::dev_t)
  }
  
@@ -430,7 +430,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
  }
  
  /// linux-dmabuf for the apps. Mesa's EGL on Wayland finds the GPU through
-@@ -1530,10 +1641,11 @@ fn peer_is_browser(stream: &std::os::unix::net::UnixStream) -> bool {
+@@ -1599,10 +1710,11 @@ fn peer_is_browser(stream: &std::os::unix::net::UnixStream) -> bool {
  /// neither on v3, so GL apps fell back to software GL drawing into wl_shm.
  /// The browser with "Faster scrolling (GPU)" on gets v4 with the render
  /// node, so GTK and WebKit draw with the GPU into buffers the shell shows
@@ -446,7 +446,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
  fn dmabuf_globals(dh: &smithay::reexports::wayland_server::DisplayHandle, dmabuf: &mut DmabufState, formats: Vec<Format>) -> DmabufGlobal {
      let v4_ok = std::env::var("CHEIP_WL_DMABUF_V4").map(|v| v != "0").unwrap_or(true);
      let feedback = if v4_ok {
-@@ -1544,9 +1656,9 @@ fn dmabuf_globals(dh: &smithay::reexports::wayland_server::DisplayHandle, dmabuf
+@@ -1613,9 +1725,9 @@ fn dmabuf_globals(dh: &smithay::reexports::wayland_server::DisplayHandle, dmabuf
      let Some(feedback) = feedback else {
          return dmabuf.create_global::<State>(dh, formats);
      };
@@ -458,7 +458,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
      v4
  }
  
-@@ -1632,6 +1744,8 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
+@@ -1706,6 +1818,8 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
                  android_lost: None,
                  android_none: None,
                  android_layers: 0,
@@ -467,7 +467,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
              };
              let source = match ListeningSocketSource::new_auto() {
                  Ok(s) => s,
-@@ -1645,8 +1759,9 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
+@@ -1719,8 +1833,9 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
              let lh = event_loop.handle();
              let mut dh2 = dh.clone();
              let _ = lh.insert_source(source, move |stream, _, _| {
@@ -479,7 +479,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
              });
              let _ = lh.insert_source(Generic::new(display, Interest::READ, smithay::reexports::calloop::Mode::Level), |_, d, state| {
                  unsafe {
-@@ -1660,10 +1775,12 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
+@@ -1734,10 +1849,12 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
                  }
              });
              let mut dh3 = dh.clone();
@@ -493,7 +493,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
                  if event_loop.dispatch(tick, &mut state).is_err() {
                      break;
                  }
-@@ -1673,6 +1790,7 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
+@@ -1748,6 +1865,7 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
                  // out right after the shell drew the last one, not at the next
                  // 16 ms tick)
                  state.compose();
@@ -501,7 +501,7 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
                  let _ = dh3.flush_clients();
              }
          })
-@@ -1685,6 +1803,10 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
+@@ -1760,6 +1878,10 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
  #[path = "wl_android_test.rs"]
  mod android_test;
  
@@ -514,10 +514,10 @@ index a251977dbf91aacc1eb1bf67587e1792947b5306..d1bb681f8480a3bc6f912eb2bfb94e76
      use super::*;
 diff --git a/shell/src/wl_linux_test.rs b/shell/src/wl_linux_test.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3f94e69db328b27e2f8cc1e084bf6fac70be2923
+index 0000000..fa06c93
 --- /dev/null
 +++ b/shell/src/wl_linux_test.rs
-@@ -0,0 +1,444 @@
+@@ -0,0 +1,445 @@
 +//! A Linux app with a second window in the compositor: Aeri and its sign-in
 +//! page, which is a program of its own. The programs here are stand-ins that
 +//! speak just enough Wayland, but every connection is made by a process of its
@@ -835,7 +835,8 @@ index 0000000000000000000000000000000000000000..3f94e69db328b27e2f8cc1e084bf6fac
 +
 +    fn tap(&mut self, id: u32) {
 +        for kind in [0, 2] {
-+            self.wl.tx.send(ToWl::Touch { id, kind, slot: 0, x: 2.0, y: 2.0 }).unwrap();
++            self.wl.tx.send(ToWl::Touch { id, kind, slot: 0, x: 2.0, y: 2.0, time: now_ms() }).unwrap();
++            self.wl.tx.send(ToWl::TouchFrame).unwrap();
 +        }
 +        self.sees();
 +    }
@@ -963,10 +964,10 @@ index 0000000000000000000000000000000000000000..3f94e69db328b27e2f8cc1e084bf6fac
 +    sign_in(true);
 +}
 diff --git a/system/cheip-helper b/system/cheip-helper
-index 218be7f513eb1879ce8b0407414f4818fc3e4531..af9e0cc2698351dc9fe1a44a1338e7bf5240a7f9 100755
+index 94808e4..45a553a 100755
 --- a/system/cheip-helper
 +++ b/system/cheip-helper
-@@ -615,7 +615,7 @@ case "${1:-}" in
+@@ -632,7 +632,7 @@ case "${1:-}" in
  		# Linux apps from the Store: only the curated ones (linux_apps.rs),
  		# installed from the system's own repositories. Progress for the shell
  		case "${3:-}" in

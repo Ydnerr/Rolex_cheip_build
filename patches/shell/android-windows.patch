@@ -52,13 +52,13 @@ more full-screen quad for a small Adreno.
 
 A single pixel that is fully clear is skipped now, on both paths.
 
-Base: cheipstudio-cmyk/cheip-os 41e5227
+Base: cheipstudio-cmyk/cheip-os 0.6.46 (7dc9c94)
 
 diff --git a/shell/src/ctl_wl.rs b/shell/src/ctl_wl.rs
-index 448b73d0f9094adf8c2d3ded37e41b8329cd6315..45a942e1cc67d7463a994041f2fb3d59706ef9ac 100644
+index 73de647..25729b2 100644
 --- a/shell/src/ctl_wl.rs
 +++ b/shell/src/ctl_wl.rs
-@@ -431,7 +431,9 @@ fn on_event(ui: &AppWindow, ev: ToUi) {
+@@ -457,7 +457,9 @@ fn on_event(ui: &AppWindow, ev: ToUi) {
                      .or_else(|| if lower.is_empty() { PRELOAD.lock().ok().and_then(|mut p| p.take()).map(|a| a.to_string()) } else { None })
                      .or_else(|| w.pending.clone().filter(|p| lower.is_empty() || !p.contains('.') || lower.contains(&p.to_lowercase())));
                  if let Some(app) = app {
@@ -70,7 +70,7 @@ index 448b73d0f9094adf8c2d3ded37e41b8329cd6315..45a942e1cc67d7463a994041f2fb3d59
                      }
                      if w.pending.as_deref() == Some(app.as_str()) {
 diff --git a/shell/src/wl.rs b/shell/src/wl.rs
-index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792947b5306 100644
+index dc681ee..d6d20ae 100644
 --- a/shell/src/wl.rs
 +++ b/shell/src/wl.rs
 @@ -50,7 +50,7 @@ use smithay::utils::{Logical, Point, Serial, Transform, SERIAL_COUNTER};
@@ -79,7 +79,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
  use smithay::wayland::compositor::{
 -    get_parent, with_states, with_surface_tree_downward, BufferAssignment, CompositorClientState, Damage,
 +    add_pre_commit_hook, get_parent, with_states, with_surface_tree_downward, BufferAssignment, CompositorClientState, Damage,
-     CompositorHandler, CompositorState, SubsurfaceCachedState, SurfaceAttributes, TraversalAction,
+     CompositorHandler, CompositorState, SubsurfaceCachedState, SurfaceAttributes, TraversalAction, with_surface_tree_upward,
  };
  use smithay::wayland::output::{OutputHandler, OutputManagerState};
 @@ -99,7 +99,8 @@ pub enum ToUi {
@@ -92,7 +92,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
      Opened { id: u32, app_id: String, title: String },
      Title { id: u32, title: String },
      /// A new picture of the window: RGBA, premultiplied, w x h pixels, in
-@@ -172,6 +173,15 @@ struct SurfacePixels {
+@@ -184,6 +185,15 @@ struct SurfacePixels {
      damage: Vec<(i32, i32)>,
  }
  
@@ -108,7 +108,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
  /// A damaged rectangle in buffer pixels
  #[derive(Clone, Copy, Debug, PartialEq)]
  struct Rect {
-@@ -253,14 +263,34 @@ fn buffer_damage(damage: &[Damage], scale: i32, scaled: bool, transformed: bool,
+@@ -265,14 +275,34 @@ fn buffer_damage(damage: &[Damage], scale: i32, scaled: bool, transformed: bool,
  struct Win {
      id: u32,
      top: ToplevelSurface,
@@ -143,7 +143,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
  struct State {
      compositor: CompositorState,
      xdg: XdgShellState,
-@@ -296,6 +326,13 @@ struct State {
+@@ -319,6 +349,13 @@ struct State {
      awaiting: Option<(u32, Instant, bool)>,
      /// surfaces and places of the last scene, to see when it changed
      last_layout: Vec<(u64, f32, f32, f32, f32)>,
@@ -157,7 +157,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
  }
  
  #[derive(Default)]
-@@ -320,6 +357,9 @@ impl CompositorHandler for State {
+@@ -343,6 +380,9 @@ impl CompositorHandler for State {
      fn client_compositor_state<'a>(&self, client: &'a Client) -> &'a CompositorClientState {
          &client.get_data::<ClientState>().unwrap().compositor_state
      }
@@ -165,9 +165,9 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
 +        add_pre_commit_hook::<Self, _>(surface, |state, _, surface| state.android_layer(surface));
 +    }
      fn commit(&mut self, surface: &WlSurface) {
+         self.commits += 1;
          // Copy the new buffer out of the client's memory at once and give it
-         // back: the app can draw the next frame into it meanwhile
-@@ -434,6 +474,10 @@ impl CompositorHandler for State {
+@@ -458,6 +498,10 @@ impl CompositorHandler for State {
                  self.output.enter(&root);
              }
          }
@@ -178,7 +178,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
          // Title changes come with commits
          let mut changed = Vec::new();
          for w in self.wins.iter_mut() {
-@@ -487,9 +531,18 @@ impl XdgShellHandler for State {
+@@ -511,9 +555,18 @@ impl XdgShellHandler for State {
          .unwrap_or_default();
          self.output.enter(surface.wl_surface());
          if let Some(k) = self.seat.get_keyboard() {
@@ -199,7 +199,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
          (self.ui)(ToUi::Opened { id, app_id, title: String::new() });
      }
      // Cheip Web with "Faster pages" on: drawn at scale 1, shown twice as big.
-@@ -504,8 +557,20 @@ impl XdgShellHandler for State {
+@@ -528,8 +581,20 @@ impl XdgShellHandler for State {
                  smithay::wayland::compositor::send_surface_state(surface.wl_surface(), s, 1, Transform::Normal);
              });
          }
@@ -220,7 +220,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
          // a dialog closed: the window under it is back
          for w in self.wins.iter_mut() {
              if let Some(j) = w.under.iter().position(|u| u == &surface) {
-@@ -796,7 +861,7 @@ fn paint_tree(surface: &WlSurface, at: Point<i32, Logical>, out: &mut [u8], ow:
+@@ -821,7 +886,7 @@ fn paint_tree(surface: &WlSurface, at: Point<i32, Logical>, out: &mut [u8], ow:
              }
              let Some(px) = states.data_map.get::<Mutex<SurfacePixels>>() else { return };
              let px = px.lock().unwrap();
@@ -229,7 +229,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
                  return;
              }
              let pixels = px.pixels.lock().unwrap();
-@@ -871,6 +936,102 @@ fn paint_tree(surface: &WlSurface, at: Point<i32, Logical>, out: &mut [u8], ow:
+@@ -896,6 +961,102 @@ fn paint_tree(surface: &WlSurface, at: Point<i32, Logical>, out: &mut [u8], ow:
  }
  
  impl State {
@@ -332,10 +332,10 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
      /// Frame callbacks for the frame last handed to the shell, once the shell
      /// has drawn it (ToWl::Presented): the app then draws its next frame
      /// while the display shows this one, never faster than the shell can show
-@@ -889,11 +1050,8 @@ impl State {
+@@ -914,11 +1075,8 @@ impl State {
          self.taken.store(true, Ordering::Release);
          self.awaiting = None;
-         let t = self.start.elapsed().as_millis() as u32;
+         let t = now_ms();
 -        send_frames(w_surface(&self.wins, id).as_ref(), t);
 -        for (p, pid) in &self.popups {
 -            if *pid == id {
@@ -346,7 +346,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
          }
      }
  
-@@ -903,8 +1061,13 @@ impl State {
+@@ -928,8 +1086,13 @@ impl State {
          if self.awaiting.is_some() || !self.taken.load(Ordering::Acquire) {
              return;
          }
@@ -362,7 +362,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
          if self.gpu {
              let sent = self.compose_scene(id);
              self.awaiting = Some((id, Instant::now(), sent));
-@@ -914,35 +1077,43 @@ impl State {
+@@ -939,35 +1102,43 @@ impl State {
          // drawn straight into the buffer the shell's image takes: no copy on
          // the UI side
          let mut buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(ow as u32, oh as u32);
@@ -422,9 +422,9 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
 +        if roots.is_empty() {
 +            return false;
          }
-         // surfaces in drawing order with their place
+         // surfaces in drawing order (bottom first, as in paint_tree) with their place
          let mut list: Vec<(WlSurface, Point<i32, Logical>)> = Vec::new();
-@@ -1005,7 +1176,7 @@ impl State {
+@@ -1030,7 +1201,7 @@ impl State {
                  }
                  let px = st.data_map.get::<Mutex<SurfacePixels>>()?;
                  let mut px = px.lock().unwrap();
@@ -433,7 +433,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
                      return None;
                  }
                  // the kept picture itself (no copy): the shell uploads the
-@@ -1072,11 +1243,12 @@ impl State {
+@@ -1097,11 +1268,12 @@ impl State {
      }
  
      fn surface_at(&self, id: u32, x: f64, y: f64) -> Option<(WlSurface, Point<f64, Logical>)> {
@@ -448,7 +448,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
                  continue;
              }
              let g = p.with_pending_state(|s| s.geometry);
-@@ -1176,12 +1348,21 @@ impl State {
+@@ -1245,12 +1417,21 @@ impl State {
                  }
              }
              ToWl::Show(id) => {
@@ -472,7 +472,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
                  }
              }
          }
-@@ -1242,12 +1423,7 @@ impl State {
+@@ -1311,12 +1492,7 @@ impl State {
      }
  }
  
@@ -486,7 +486,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
      with_surface_tree_downward(
          surface,
          (),
-@@ -1453,6 +1629,9 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
+@@ -1527,6 +1703,9 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
                  kb_wanted: false,
                  awaiting: None,
                  last_layout: Vec::new(),
@@ -496,7 +496,7 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
              };
              let source = match ListeningSocketSource::new_auto() {
                  Ok(s) => s,
-@@ -1484,11 +1663,12 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
+@@ -1558,12 +1737,13 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
              loop {
                  // Sleep until something happens when no app is on screen: a 16 ms
                  // tick forever kept the CPU awake all night with the screen off
@@ -506,11 +506,12 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
                      break;
                  }
                  state.text_input_tick();
+                 state.flush_moves(false);
 +                state.android_tick();
                  // (ToWl::Presented wakes the loop at once: the next frame goes
                  // out right after the shell drew the last one, not at the next
                  // 16 ms tick)
-@@ -1501,6 +1681,10 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
+@@ -1576,6 +1756,10 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
      Some(Handle { tx, taken, socket })
  }
  
@@ -523,10 +524,10 @@ index dd7875b69de04215846fe56b97709ebd8b8ff9fa..a251977dbf91aacc1eb1bf67587e1792
      use super::*;
 diff --git a/shell/src/wl_android_test.rs b/shell/src/wl_android_test.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..80c130ff945296e03d59f70795459797e922a5b9
+index 0000000..1a86bd6
 --- /dev/null
 +++ b/shell/src/wl_android_test.rs
-@@ -0,0 +1,397 @@
+@@ -0,0 +1,398 @@
 +//! Android's windows in the compositor, with a stand-in for Waydroid: a client
 +//! that speaks just enough Wayland and makes, draws and closes its windows in
 +//! the order Waydroid does (hwcomposer, multi-window mode)
@@ -841,7 +842,8 @@ index 0000000000000000000000000000000000000000..80c130ff945296e03d59f70795459797
 +
 +    fn tap(&mut self, id: u32) {
 +        for kind in [0, 2] {
-+            self.wl.tx.send(ToWl::Touch { id, kind, slot: 0, x: 2.0, y: 2.0 }).unwrap();
++            self.wl.tx.send(ToWl::Touch { id, kind, slot: 0, x: 2.0, y: 2.0, time: now_ms() }).unwrap();
++            self.wl.tx.send(ToWl::TouchFrame).unwrap();
 +        }
 +        self.settle(Duration::from_millis(100));
 +    }
